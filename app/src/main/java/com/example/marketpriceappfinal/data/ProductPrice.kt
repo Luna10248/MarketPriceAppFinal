@@ -19,6 +19,10 @@ data class ProductPrice(
     val location: String,
     @SerialName("image_url")
     val imageUrl: String? = null,
+    @SerialName("weight")
+    val weight: String? = null,
+    @SerialName("expiration_date")
+    val expirationDate: String? = null,
     @SerialName("created_at")
     val createdAt: String? = null
 )

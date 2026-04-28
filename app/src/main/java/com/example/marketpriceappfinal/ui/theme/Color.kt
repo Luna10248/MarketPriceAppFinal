@@ -2,17 +2,21 @@ package com.example.marketpriceappfinal.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Financial Theme Colors
-val EmeraldGreen = Color(0xFF10B981) // Savings, Cheapest option
-val EmeraldGreenDark = Color(0xFF059669)
+// Premium Financial Palette
+val PrimaryIndigo = Color(0xFF4F46E5)
+val PrimaryDark = Color(0xFF3730A3)
+val SecondaryAmber = Color(0xFFF59E0B)
+val TertiarySlate = Color(0xFF64748B)
 
-val NavyBlue = Color(0xFF1E3A8A) // Trust, App Bar
-val NavyBlueLight = Color(0xFF3B82F6)
-
-val OffWhite = Color(0xFFF9FAFB) // Clarity, Background
+val BackgroundLight = Color(0xFFF8FAFC)
 val SurfaceWhite = Color(0xFFFFFFFF)
 
+val SuccessGreen = Color(0xFF10B981)
 val ErrorRed = Color(0xFFEF4444)
 
-val TextPrimary = Color(0xFF111827)
-val TextSecondary = Color(0xFF6B7280)
+val TextPrimary = Color(0xFF1E293B)
+val TextSecondary = Color(0xFF64748B)
+
+// Accents
+val SoftIndigo = Color(0xFFEEF2FF)
+val SoftAmber = Color(0xFFFFF7ED)

@@ -15,7 +15,11 @@ fun AppNavigation(viewModel: MainViewModel) {
             ProductListScreen(
                 viewModel = viewModel, 
                 onNavigateToAdd = { navController.navigate("add") }, 
-                onNavigateToComparator = { navController.navigate("comparator") }
+                onNavigateToComparator = { navController.navigate("comparator") },
+                onNavigateToDetail = { product ->
+                    viewModel.selectProduct(product)
+                    navController.navigate("details")
+                }
             )
         }
         composable("comparator") {
@@ -27,6 +31,13 @@ fun AppNavigation(viewModel: MainViewModel) {
         composable("add") {
             AddEditProductScreen(
                 viewModel = viewModel, 
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        composable("details") {
+            ProductDetailScreen(
+                viewModel = viewModel,
+                onNavigateToEdit = { navController.navigate("add") },
                 onNavigateBack = { navController.popBackStack() }
             )
         }

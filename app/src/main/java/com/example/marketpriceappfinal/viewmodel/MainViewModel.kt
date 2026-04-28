@@ -28,6 +28,9 @@ class MainViewModel : ViewModel() {
     
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
+    
+    private val _selectedProduct = MutableStateFlow<ProductPrice?>(null)
+    val selectedProduct: StateFlow<ProductPrice?> = _selectedProduct
 
     val uiState: StateFlow<List<ProductPrice>> = combine(
         _allPrices, _sortOrder, _searchQuery
@@ -68,6 +71,10 @@ class MainViewModel : ViewModel() {
     
     fun setSearchQuery(query: String) {
         _searchQuery.value = query
+    }
+
+    fun selectProduct(product: ProductPrice?) {
+        _selectedProduct.value = product
     }
 
     fun addPrice(productPrice: ProductPrice, imageBytes: ByteArray?, imageExt: String = "jpg", onSuccess: () -> Unit) {

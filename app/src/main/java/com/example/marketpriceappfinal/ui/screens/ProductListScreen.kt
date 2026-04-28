@@ -1,8 +1,10 @@
 package com.example.marketpriceappfinal.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.List
@@ -24,7 +26,8 @@ import com.example.marketpriceappfinal.viewmodel.SortOrder
 fun ProductListScreen(
     viewModel: MainViewModel,
     onNavigateToAdd: () -> Unit,
-    onNavigateToComparator: () -> Unit
+    onNavigateToComparator: () -> Unit,
+    onNavigateToDetail: (ProductPrice) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val sortOrder by viewModel.sortOrder.collectAsState()
@@ -34,9 +37,14 @@ fun ProductListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("MarketPrice Lushi", color = Color.White) },
+                title = { 
+                    Column {
+                        Text("MarketPrice Lushi", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text("Lubumbashi, DRC", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
+                    containerColor = MaterialTheme.colorScheme.primary
                 ),
                 actions = {
                     IconButton(onClick = onNavigateToComparator) {
@@ -64,7 +72,12 @@ fun ProductListScreen(
                 value = searchQuery,
                 onValueChange = { viewModel.setSearchQuery(it) },
                 label = { Text("Rechercher un produit...") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                )
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -105,7 +118,10 @@ fun ProductListScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(uiState) { product ->
-                        ProductCard(product)
+                        ProductCard(
+                            product = product,
+                            onClick = { onNavigateToDetail(product) }
+                        )
                     }
                 }
             }
@@ -114,9 +130,15 @@ fun ProductListScreen(
 }
 
 @Composable
-fun ProductCard(product: ProductPrice, isCheapest: Boolean = false) {
+fun ProductCard(
+    product: ProductPrice, 
+    isCheapest: Boolean = false,
+    onClick: () -> Unit = {}
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = if (isCheapest) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surface
         ),
@@ -136,24 +158,35 @@ fun ProductCard(product: ProductPrice, isCheapest: Boolean = false) {
                     contentScale = ContentScale.Crop
                 )
             }
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = product.productName,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${product.price} ${product.currency}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (isCheapest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (isCheapest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.ExtraBold
                 )
-                Text(
-                    text = "${product.shopName} - ${product.location}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = product.shopName,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(" • ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = product.location,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

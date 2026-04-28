@@ -14,6 +14,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MonetizationOn
+import androidx.compose.material.icons.filled.Scale
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +47,23 @@ fun AddEditProductScreen(
     var currency by remember { mutableStateOf("CDF") }
     var shopName by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
+    var weight by remember { mutableStateOf("") }
+    var expirationDate by remember { mutableStateOf("") }
+
+    val selectedProduct by viewModel.selectedProduct.collectAsState()
+    val isEditMode = selectedProduct != null
+
+    LaunchedEffect(selectedProduct) {
+        selectedProduct?.let { p ->
+            productName = p.productName
+            price = p.price.toString()
+            currency = p.currency
+            shopName = p.shopName
+            location = p.location
+            weight = p.weight ?: ""
+            expirationDate = p.expirationDate ?: ""
+        }
+    }
 
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
@@ -55,12 +79,15 @@ fun AddEditProductScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ajouter un prix", color = Color.White) },
+                title = { Text(if (isEditMode) "Modifier le prix" else "Ajouter un prix", color = Color.White) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.secondary
                 ),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = {
+                        viewModel.selectProduct(null)
+                        onNavigateBack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Color.White)
                     }
                 }
@@ -109,8 +136,10 @@ fun AddEditProductScreen(
             OutlinedTextField(
                 value = productName,
                 onValueChange = { productName = it },
-                label = { Text("Nom du produit (ex: Sac de farine 25kg)") },
-                modifier = Modifier.fillMaxWidth()
+                label = { Text("Nom du produit (ex: Sac de farine)") },
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp)
             )
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -119,7 +148,9 @@ fun AddEditProductScreen(
                     onValueChange = { price = it },
                     label = { Text("Prix") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = { Icon(Icons.Default.MonetizationOn, contentDescription = null) },
+                    shape = RoundedCornerShape(12.dp)
                 )
 
                 // Currency Dropdown
@@ -164,14 +195,36 @@ fun AddEditProductScreen(
                 value = shopName,
                 onValueChange = { shopName = it },
                 label = { Text("Nom du Magasin / Marché") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.Store, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp)
             )
 
             OutlinedTextField(
                 value = location,
                 onValueChange = { location = it },
                 label = { Text("Localisation (Commune)") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            OutlinedTextField(
+                value = weight,
+                onValueChange = { weight = it },
+                label = { Text("Poids / Taille (ex: 25kg, 1L)") },
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.Scale, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            OutlinedTextField(
+                value = expirationDate,
+                onValueChange = { expirationDate = it },
+                label = { Text("Date d'expiration") },
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp)
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -180,11 +233,15 @@ fun AddEditProductScreen(
                 onClick = {
                     val priceValue = price.toDoubleOrNull() ?: 0.0
                     val productPrice = ProductPrice(
+                        id = selectedProduct?.id,
                         productName = productName,
                         price = priceValue,
                         currency = currency,
                         shopName = shopName,
-                        location = location
+                        location = location,
+                        weight = weight,
+                        expirationDate = expirationDate,
+                        imageUrl = selectedProduct?.imageUrl
                     )
                     
                     var imageBytes: ByteArray? = null
@@ -193,8 +250,15 @@ fun AddEditProductScreen(
                         imageBytes = inputStream?.readBytes()
                     }
 
-                    viewModel.addPrice(productPrice, imageBytes) {
-                        onNavigateBack()
+                    if (isEditMode) {
+                        viewModel.updatePrice(selectedProduct!!.id!!, productPrice) {
+                            viewModel.selectProduct(null)
+                            onNavigateBack()
+                        }
+                    } else {
+                        viewModel.addPrice(productPrice, imageBytes) {
+                            onNavigateBack()
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -204,7 +268,7 @@ fun AddEditProductScreen(
                 if (isLoading) {
                     CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                 } else {
-                    Text("Enregistrer")
+                    Text(if (isEditMode) "Mettre à jour" else "Enregistrer")
                 }
             }
         }
